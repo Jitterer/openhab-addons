@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<thing:thing-descriptions bindingId="tedee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
+
+	<bridge-type id="bridge">
+		<label>Tedee Bridge - Cloud REST API</label>
+		<description>Provides authentication, discovery and state updates through the Tedee Cloud REST API.</description>
+		<config-description>
+			<parameter name="apiToken" type="text" required="true">
+				<label>Personal Access Token</label>
+				<description>Your Tedee Personal Access Token from the Tedee portal.</description>
+				<context>password</context>
+			</parameter>
+			<parameter name="apiRoot" type="text" required="true">
+				<label>API Root URL</label>
+				<description>Root URL of the Tedee My API.</description>
+				<default>https://api.tedee.com/api/V37/my</default>
+			</parameter>
+			<parameter name="refreshInterval" type="integer" min="10" max="3600">
+				<label>Polling Interval</label>
+				<description>Time between device status checks in seconds.</description>
+				<unitLabel>s</unitLabel>
+				<default>60</default>
+			</parameter>
+		</config-description>
+	</bridge-type>
+
+	<bridge-type id="local-bridge">
+		<label>Tedee Bridge - Local REST API</label>
+		<description>Connects directly to the REST API exposed by a Tedee Bridge in the local network.</description>
+		<channels>
+			<channel id="cloud-connected" typeId="cloud-connected-channel"/>
+		</channels>
+		<config-description>
+			<parameter name="apiRoot" type="text" required="true">
+				<label>Local API Root URL</label>
+				<description>Full local API URL including the version, for example http://192.168.1.10/v1.0.</description>
+			</parameter>
+			<parameter name="apiToken" type="text" required="true">
+				<label>Local API Token</label>
+				<description>API token configured on the Tedee Bridge.</description>
+				<context>password</context>
+			</parameter>
+			<parameter name="refreshInterval" type="integer" min="5" max="3600">
+				<label>Polling Interval</label>
+				<description>Time between local lock status checks in seconds.</description>
+				<unitLabel>s</unitLabel>
+				<default>10</default>
+			</parameter>
+		</config-description>
+	</bridge-type>
+
+	<thing-type id="lock">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="bridge"/>
+		</supported-bridge-type-refs>
+		<label>Tedee Smart Lock (Cloud REST API)</label>
+		<description>Represents a Tedee smart lock.</description>
+		<channels>
+			<channel id="state" typeId="state-channel"/>
+			<channel id="lock-state" typeId="lock-state-channel"/>
+			<channel id="door-state" typeId="door-state-channel"/>
+			<channel id="battery-level" typeId="battery-level-channel"/>
+			<channel id="is-charging" typeId="is-charging-channel"/>
+			<channel id="pull-spring" typeId="pull-spring-channel"/>
+			<channel id="is-connected" typeId="is-connected-channel"/>
+		</channels>
+		<config-description>
+			<parameter name="lockId" type="integer" required="true">
+				<label>Lock ID</label>
+				<description>The unique numeric Tedee lock ID.</description>
+			</parameter>
+			<parameter name="mode" type="integer" required="false">
+				<label>Unlock Mode</label>
+				<description>Mode is optional. Available options: 0 - Default, 2 - Force, 3 - Without auto pull, 4 - Unlock or pull</description>
+				<default>4</default>
+				<options>
+					<option value="0">Default</option>
+					<option value="2">Force</option>
+					<option value="3">Without auto pull</option>
+					<option value="4">Unlock or pull</option>
+				</options>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<thing-type id="local-lock">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="local-bridge"/>
+		</supported-bridge-type-refs>
+		<label>Tedee Smart Lock (Local REST API)</label>
+		<description>Represents a Tedee lock accessed directly through its local Tedee Bridge.</description>
+		<channels>
+			<channel id="state" typeId="state-channel"/>
+			<channel id="lock-state" typeId="lock-state-channel"/>
+			<channel id="door-state" typeId="door-state-channel"/>
+			<channel id="battery-level" typeId="battery-level-channel"/>
+			<channel id="is-charging" typeId="is-charging-channel"/>
+			<channel id="pull-spring" typeId="pull-spring-channel"/>
+			<channel id="is-connected" typeId="is-connected-channel"/>
+			<channel id="jammed" typeId="jammed-channel"/>
+			<channel id="rssi" typeId="rssi-channel"/>
+			<channel id="firmware-version" typeId="firmware-version-channel"/>
+			<channel id="auto-lock-enabled" typeId="auto-lock-enabled-channel"/>
+			<channel id="auto-lock-delay" typeId="auto-lock-delay-channel"/>
+			<channel id="auto-lock-implicit-enabled" typeId="auto-lock-implicit-enabled-channel"/>
+			<channel id="auto-lock-implicit-delay" typeId="auto-lock-implicit-delay-channel"/>
+			<channel id="pull-spring-enabled" typeId="pull-spring-enabled-channel"/>
+			<channel id="pull-spring-duration" typeId="pull-spring-duration-channel"/>
+			<channel id="auto-pull-spring-enabled" typeId="auto-pull-spring-enabled-channel"/>
+			<channel id="postponed-lock-enabled" typeId="postponed-lock-enabled-channel"/>
+			<channel id="postponed-lock-delay" typeId="postponed-lock-delay-channel"/>
+			<channel id="button-lock-enabled" typeId="button-lock-enabled-channel"/>
+			<channel id="button-unlock-enabled" typeId="button-unlock-enabled-channel"/>
+		</channels>
+		<config-description>
+			<parameter name="lockId" type="integer" required="true">
+				<label>Lock ID</label>
+				<description>The numeric lock ID assigned by the local Tedee Bridge.</description>
+			</parameter>
+			<parameter name="mode" type="integer" required="false">
+				<label>Unlock Mode</label>
+				<description>Mode is optional. Available options: 0 - Default, 2 - Force, 3 - Without auto pull, 4 - Unlock or pull</description>
+				<default>4</default>
+				<options>
+					<option value="0">Default</option>
+					<option value="2">Force</option>
+					<option value="3">Without auto pull</option>
+					<option value="4">Unlock or pull</option>
+				</options>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<thing-type id="keypad">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="bridge"/>
+		</supported-bridge-type-refs>
+		<label>Tedee Keypad (Cloud REST API)</label>
+		<description>Represents a Tedee keypad.</description>
+		<channels>
+			<channel id="battery-level" typeId="battery-level-channel"/>
+			<channel id="is-connected" typeId="is-connected-channel"/>
+			<channel id="connected-lock-name" typeId="connected-lock-name-channel"/>
+		</channels>
+		<config-description>
+			<parameter name="keypadId" type="integer" required="true">
+				<label>Keypad ID</label>
+				<description>The unique numeric Tedee keypad ID.</description>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<thing-type id="gateway">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="bridge"/>
+		</supported-bridge-type-refs>
+		<label>Tedee Bridge Device (Cloud REST API)</label>
+		<description>Represents a physical Tedee Bridge discovered through the cloud account.</description>
+		<channels>
+			<channel id="is-connected" typeId="is-connected-channel"/>
+		</channels>
+		<config-description>
+			<parameter name="gatewayId" type="integer" required="true">
+				<label>Bridge ID</label>
+				<description>The unique numeric Tedee Bridge ID.</description>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<channel-type id="state-channel">
+		<item-type>Switch</item-type>
+		<label>Lock</label>
+		<description>Locks (ON) or unlocks (OFF) the lock.</description>
+		<category>Lock</category>
+	</channel-type>
+
+	<channel-type id="lock-state-channel">
+		<item-type>String</item-type>
+		<label>Lock State</label>
+		<description>The detailed state reported by the lock.</description>
+		<category>Lock</category>
+		<state readOnly="true">
+			<options>
+				<option value="Uncalibrated">Uncalibrated</option>
+				<option value="Calibrating">Calibrating</option>
+				<option value="Unlocked">Unlocked</option>
+				<option value="SemiLocked">Semi-locked</option>
+				<option value="Unlocking">Unlocking</option>
+				<option value="Locking">Locking</option>
+				<option value="Locked">Locked</option>
+				<option value="Pulled">Pulled</option>
+				<option value="Pulling">Pulling</option>
+				<option value="Unpulling">Unpulling</option>
+				<option value="Unknown">Unknown</option>
+				<option value="Updating">Updating</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="door-state-channel">
+		<item-type>String</item-type>
+		<label>Door State</label>
+		<description>The state reported by a paired door sensor.</description>
+		<category>Door</category>
+		<state readOnly="true">
+			<options>
+				<option value="NotPaired">Not paired</option>
+				<option value="Disconnected">Disconnected</option>
+				<option value="Opened">Opened</option>
+				<option value="Closed">Closed</option>
+				<option value="Uncalibrated">Uncalibrated</option>
+				<option value="Unknown">Unknown</option>
+			</options>
+		</state>
+	</channel-type>
+
+	<channel-type id="battery-level-channel">
+		<item-type>Number:Dimensionless</item-type>
+		<label>Battery Level</label>
+		<description>The battery level reported by the device.</description>
+		<category>Battery</category>
+		<state readOnly="true" pattern="%.0f %%"/>
+	</channel-type>
+
+	<channel-type id="is-charging-channel">
+		<item-type>Switch</item-type>
+		<label>Charging</label>
+		<description>Indicates whether the lock battery is charging.</description>
+		<category>Battery</category>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="pull-spring-channel">
+		<item-type>Switch</item-type>
+		<label>Pull Spring</label>
+		<description>Pulls the lock spring for a short time.</description>
+		<category>Door</category>
+	</channel-type>
+
+	<channel-type id="is-connected-channel">
+		<item-type>Contact</item-type>
+		<label>Connection</label>
+		<description>Indicates whether the device is connected (OPEN) or disconnected (CLOSED).</description>
+		<category>Network</category>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="connected-lock-name-channel">
+		<item-type>String</item-type>
+		<label>Connected Lock Name</label>
+		<description>The name of the lock connected to this keypad.</description>
+		<category>Lock</category>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="cloud-connected-channel">
+		<item-type>Contact</item-type>
+		<label>Cloud Connection</label>
+		<description>Indicates whether the local Tedee Bridge is connected to the Tedee cloud.</description>
+		<category>Network</category>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="jammed-channel">
+		<item-type>Switch</item-type>
+		<label>Jammed</label>
+		<description>Indicates whether the lock reports a jammed mechanism.</description>
+		<category>Lock</category>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="rssi-channel">
+		<item-type>Number</item-type>
+		<label>RSSI</label>
+		<description>Bluetooth signal strength reported by the local Bridge in dB.</description>
+		<state readOnly="true" pattern="%.0f dB"/>
+	</channel-type>
+
+	<channel-type id="firmware-version-channel">
+		<item-type>String</item-type>
+		<label>Firmware Version</label>
+		<description>Firmware version reported by the lock.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="auto-lock-enabled-channel">
+		<item-type>Switch</item-type>
+		<label>Auto-Lock Enabled</label>
+		<description>Indicates whether automatic locking is enabled.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="auto-lock-delay-channel">
+		<item-type>Number</item-type>
+		<label>Auto-Lock Delay</label>
+		<description>Configured automatic locking delay in seconds.</description>
+		<state readOnly="true" pattern="%.0f s"/>
+	</channel-type>
+
+	<channel-type id="auto-lock-implicit-enabled-channel">
+		<item-type>Switch</item-type>
+		<label>Implicit Auto-Lock Enabled</label>
+		<description>Indicates whether implicit automatic locking is enabled.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="auto-lock-implicit-delay-channel">
+		<item-type>Number</item-type>
+		<label>Implicit Auto-Lock Delay</label>
+		<description>Configured implicit automatic locking delay in seconds.</description>
+		<state readOnly="true" pattern="%.0f s"/>
+	</channel-type>
+
+	<channel-type id="pull-spring-enabled-channel">
+		<item-type>Switch</item-type>
+		<label>Pull Spring Enabled</label>
+		<description>Indicates whether pull spring is enabled.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="pull-spring-duration-channel">
+		<item-type>Number</item-type>
+		<label>Pull Spring Duration</label>
+		<description>Configured pull spring duration in seconds.</description>
+		<state readOnly="true" pattern="%.0f s"/>
+	</channel-type>
+
+	<channel-type id="auto-pull-spring-enabled-channel">
+		<item-type>Switch</item-type>
+		<label>Auto Pull Spring Enabled</label>
+		<description>Indicates whether automatic pull spring is enabled.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="postponed-lock-enabled-channel">
+		<item-type>Switch</item-type>
+		<label>Postponed Lock Enabled</label>
+		<description>Indicates whether postponed locking is enabled.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="postponed-lock-delay-channel">
+		<item-type>Number</item-type>
+		<label>Postponed Lock Delay</label>
+		<description>Configured postponed locking delay in seconds.</description>
+		<state readOnly="true" pattern="%.0f s"/>
+	</channel-type>
+
+	<channel-type id="button-lock-enabled-channel">
+		<item-type>Switch</item-type>
+		<label>Button Lock Enabled</label>
+		<description>Indicates whether locking by the lock button is enabled.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="button-unlock-enabled-channel">
+		<item-type>Switch</item-type>
+		<label>Button Unlock Enabled</label>
+		<description>Indicates whether unlocking by the lock button is enabled.</description>
+		<state readOnly="true"/>
+	</channel-type>
+
+</thing:thing-descriptions>

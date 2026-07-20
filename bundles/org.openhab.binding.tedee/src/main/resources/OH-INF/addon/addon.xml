@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon:addon xmlns:addon="https://openhab.org/schemas/addon/v1.0.0" id="tedee">
+
+	<type>binding</type>
+
+	<name>Tedee Binding</name>
+
+	<description>
+		Integration for Tedee smart locks.
+	</description>
+
+</addon:addon>
