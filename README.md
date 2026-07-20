@@ -1,112 +1,170 @@
-# Tedee Binding
+# openHAB Add-ons
 
-The Tedee binding integrates Tedee devices through either the Tedee Cloud API or the REST API exposed by a Tedee
-Bridge in the local network.
+<img align="right" width="220" src="logo.png" alt="openHAB logo" />
 
-## Supported Things
+[![GitHub Actions Build Status](https://github.com/openhab/openhab-addons/actions/workflows/ci-build.yml/badge.svg?branch=main)](https://github.com/openhab/openhab-addons/actions/workflows/ci-build.yml)
+[![Jenkins Build Status](https://ci.openhab.org/job/openHAB-Addons/badge/icon)](https://ci.openhab.org/job/openHAB-Addons/)
+[![EPL-2.0](https://img.shields.io/badge/license-EPL%202-green.svg)](https://opensource.org/licenses/EPL-2.0)
+[![Crowdin](https://badges.crowdin.net/openhab-addons/localized.svg)](https://crowdin.com/project/openhab-addons)
 
-- `bridge` — **Tedee Bridge - Cloud REST API**: Tedee Cloud account connection.
-- `lock` — **Tedee Smart Lock - Cloud REST API**: cloud-connected smart lock.
-- `keypad` — **Tedee Keypad - Cloud REST API**: cloud-connected keypad.
-- `gateway` — **Tedee Bridge Device - Cloud REST API**: physical Tedee Bridge represented through the cloud
-  account.
-- `local-bridge` — **Tedee Bridge - Local REST API**: direct connection to one physical Tedee Bridge.
-- `local-lock` — **Tedee Smart Lock - Local REST API**: lock paired with a local Bridge.
+This repository contains the official set of add-ons that are implemented on top of openHAB Core APIs.
+Add-ons that got accepted in here will be maintained (e.g. adapted to new core APIs)
+by the [openHAB Add-on maintainers](https://github.com/orgs/openhab/teams/add-ons-maintainers).
 
-Cloud and local Things are separate and can run in parallel.
-The same physical lock may therefore appear once below each configured connection.
+To get started with add-on development, follow our guidelines and tutorials over at <https://www.openhab.org/docs/developer>.
 
-## Tedee Bridge - Cloud REST API Configuration
+If you are interested in openHAB Core development, we invite you to come by on <https://github.com/openhab/openhab-core>.
 
-Add a **Tedee Bridge - Cloud REST API** (`bridge`) Thing manually.
-After it is online, discovery adds locks, keypads and physical Bridges to the Inbox.
+## Add-ons in other repositories
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `apiToken` | text | N/A | Personal Access Token created in the Tedee portal. |
-| `apiRoot` | text | `https://api.tedee.com/api/V37/my` | Root URL of the Tedee My API. |
-| `refreshInterval` | integer | `60` | Device refresh interval in seconds. |
+Some add-ons are not in this repository, but still part of the official [openHAB distribution](https://github.com/openhab/openhab-distro).
+An incomplete list of other repositories follows below:
 
-## Tedee Bridge - Local REST API Configuration
+- <https://github.com/openhab/org.openhab.binding.zwave>
+- <https://github.com/openhab/org.openhab.binding.zigbee>
+- <https://github.com/openhab/openhab-webui>
 
-Enable the Bridge API according to the Tedee Bridge API documentation and create its API token. It can be done on your smartphone within the Tedee App.
-Then add a **Tedee Bridge - Local REST API** (`local-bridge`) Thing manually.
-A discovery scan adds every lock paired with that Bridge as a **Tedee Smart Lock (Local REST API)**
-(`local-lock`).
+## Development / Repository Organization
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `apiRoot` | text | N/A | Full local URL including API version, for example `http://192.168.1.10/v1.0`. |
-| `apiToken` | text | N/A | Local Bridge API token sent in the HTTP `api_token` header. |
-| `refreshInterval` | integer | `10` | Local lock refresh interval in seconds. |
+openHAB add-ons are [Java](https://en.wikipedia.org/wiki/Java_(programming_language)) `.jar` files.
 
-The binding polls `GET /bridge` and `GET /lock`.
-It does not configure the optional `/callback` webhooks.
+The openHAB build system is based on [Maven](https://maven.apache.org/what-is-maven.html).
+The official IDE (Integrated development environment) is Eclipse.
 
-## Lock Configuration
+You find the following repository structure:
 
-Lock IDs are populated by discovery.
-The unlock `mode` defaults to `4` and is sent as a query parameter to the Cloud API or as the `mode` HTTP header to
-the local API.
-Available values are `0` (default), `2` (force), `3` (without auto pull), and `4` (unlock or pull).
+```text
+.
++-- bom       Maven buildsystem: Bill of materials
+|   +-- openhab-addons  Lists all extensions for other repos to reference them
+|   +-- ...             Other boms
+|
++-- bundles   Official openHAB extensions
+|   +-- org.openhab.binding.airquality
+|   +-- org.openhab.binding.astro
+|   +-- ...
+|
++-- features  Part of the runtime dependency resolver ("Karaf features")
+|
++-- itests    Integration tests. Those tests require parts of the framework to run.
+|   +-- org.openhab.binding.astro.tests
+|   +-- org.openhab.binding.avmfritz.tests
+|   +-- ...
+|
++-- src/etc   Auxilary buildsystem files: The license header for automatic checks for example
++-- tools     Static code analyser instructions
+|
++-- CODEOWNERS  This file assigns people to directories so that they are informed if a pull-request
+                would modify their add-ons.
+```
 
-## Cloud Channels
+### Command line build
 
-### Lock
+To build all add-ons from the command-line, type in:
 
-| Channel | Type | Description |
-| --- | --- | --- |
-| `state` | Switch | Locks with `ON` and unlocks with `OFF`. |
-| `lock-state` | String | Detailed Tedee lock state. |
-| `door-state` | String | State of a paired door sensor. |
-| `battery-level` | Number:Dimensionless | Battery level in percent. |
-| `is-charging` | Switch | Whether the lock battery is charging. |
-| `pull-spring` | Switch | Pulls the spring. |
-| `is-connected` | Contact | `OPEN` when connected and `CLOSED` when disconnected. |
+```shell
+mvn clean install
+```
 
-### Keypad
+Most of the time you do not need to build all bindings, but only the binding you are working on.
+To simply build only your binding use the `-pl` option.
+For example to build only the astro binding:
 
-| Channel | Type | Description |
-| --- | --- | --- |
-| `battery-level` | Number:Dimensionless | Battery level in percent. |
-| `is-connected` | Contact | Cloud connection state. |
-| `connected-lock-name` | String | Name of the lock connected to the keypad. |
+```shell
+mvn clean install -pl :org.openhab.binding.astro
+```
 
-### Physical Bridge
+If you have a binding that has dependencies that are dynamically as specified in the feature.xml you can create a `.kar` instead of a `.jar` file.
+A `.kar` file will include the feature.xml and when added to openHAB will load and activate any dependencies specified in the feature.xml file.
+To create a `.kar` file run Maven with the goal `karaf:kar`:
 
-| Channel | Type | Description |
-| --- | --- | --- |
-| `is-connected` | Contact | Cloud connection state. |
+```shell
+mvn clean install karaf:kar -pl :org.openhab.binding.astro
+```
 
-## Local Channels
+To improve build times you can add the following options to the command:
 
-The `local-bridge` provides `cloud-connected`, which shows whether the physical Bridge reports a cloud connection.
-Its openHAB Thing status independently represents whether the local HTTP API is reachable.
+| Option                        | Description                                         |
+|-------------------------------|-----------------------------------------------------|
+| `-DskipChecks`                | Skip the static analysis (Checkstyle, FindBugs)     |
+| `-DskipTests`                 | Skip the execution of tests                         |
+| `-Dmaven.test.skip=true`      | Skip the compilation and execution of tests         |
+| `-Dfeatures.verify.skip=true` | Skip the Karaf feature verification                 |
+| `-Dmarkdownlint.skip=true`    | Skip the Markdown linting                           |
+| `-Dspotless.check.skip=true`  | Skip the Spotless code style checks                 |
+| `-o`                          | Work offline so Maven does not download any updates |
+| `-T 1C`                       | Build in parallel, using 1 thread per core          |
+| `-pl :<add-on directory>`     | Build a single add-on                               |
 
-The `local-lock` provides these channels:
+For example you can skip checks and tests during development with:
 
-| Channel | Type | Description |
-| --- | --- | --- |
-| `state` | Switch | Locks with `ON` and unlocks with `OFF`. |
-| `lock-state` | String | Local lock state, including `Unpulling`. |
-| `door-state` | String | State of a paired door sensor. |
-| `battery-level` | Number:Dimensionless | Battery level; API value `255` is reported as undefined. |
-| `is-charging` | Switch | Charging state. |
-| `pull-spring` | Switch | Pulls the spring. |
-| `is-connected` | Contact | Bluetooth connection to the Bridge. |
-| `jammed` | Switch | Whether the lock mechanism is jammed. |
-| `rssi` | Number | Bluetooth RSSI in dB. |
-| `firmware-version` | String | Lock firmware version. |
-| `auto-lock-enabled` | Switch | Auto-lock setting. |
-| `auto-lock-delay` | Number | Auto-lock delay in seconds. |
-| `auto-lock-implicit-enabled` | Switch | Implicit auto-lock setting. |
-| `auto-lock-implicit-delay` | Number | Implicit auto-lock delay in seconds. |
-| `pull-spring-enabled` | Switch | Pull-spring setting. |
-| `pull-spring-duration` | Number | Pull-spring duration in seconds. |
-| `auto-pull-spring-enabled` | Switch | Automatic pull-spring setting. |
-| `postponed-lock-enabled` | Switch | Postponed-lock setting. |
-| `postponed-lock-delay` | Number | Postponed-lock delay in seconds. |
-| `button-lock-enabled` | Switch | Lock-by-button setting. |
-| `button-unlock-enabled` | Switch | Unlock-by-button setting. |
+```shell
+mvn clean install -DskipChecks -DskipTests -pl :org.openhab.binding.astro
+```
 
-Settings channels are read-only because the local API specification exposes them only through `GET /lock`.
+Adding these options improves the build time but could hide problems in your code.
+Parallel builds are also less easy to debug and the increased load may cause timing sensitive tests to fail.
+
+#### Translations
+
+Add-on translations are managed via [Crowdin](https://crowdin.com/project/openhab-addons).
+The English translation is taken from the openHAB-addons GitHub repo and automatically imported in Crowdin when changes are made to the English i18n properties file.
+When translations are added or updated and approved in Crowdin, a pull request is automatically created by Crowdin.
+Therefore translations should not be edited in the openHAB-addons repo, but only in Crowdin.
+Otherwise translation are overridden by the automatic process.
+
+To fill the English properties file run the following Maven command on an add-on:
+
+```shell
+mvn i18n:generate-default-translations
+```
+
+This command can also update the file when things or channel are added or updated.
+
+In some cases the command does not work, and requires the full plug-in name.
+In that case use:
+
+```shell
+mvn org.openhab.core.tools:i18n-maven-plugin:5.0.0:generate-default-translations
+```
+
+#### Code Quality
+
+To check if your code is following the [code style](https://www.openhab.org/docs/developer/guidelines.html#b-code-formatting-rules-style) run:
+
+```shell
+mvn spotless:check
+```
+
+To reformat your code so it conforms to the code style you can run:
+
+```shell
+mvn spotless:apply
+```
+
+### Integration Tests
+
+When your add-on also has an integration test in the `itests` directory, you may need to update the runbundles in the `itest.bndrun` file when the Maven dependencies change.
+Maven can resolve the integration test dependencies automatically by executing:
+
+```shell
+mvn clean install -DwithResolver -DskipChecks
+```
+
+The build generates a `.jar` file per bundle in the respective bundle `/target` directory.
+
+#### Troubleshooting
+
+When having issues with running the integration tests, try the following steps:
+
+1. Clear the bnd cache: Remove the `~/.bnd` directory.
+1. Rebuild the `bom` index: Execute `mvn clean install` in the [`bom`](bom) directory.
+1. Rebuild the `itests` index: Execute `mvn clean install -N` in the [`itests`](itests) directory.
+
+### How to develop via an Integrated Development Environment (IDE)
+
+We have assembled some step-by-step guides for different IDEs on our developer documentation website:
+
+<https://www.openhab.org/docs/developer/#setup-the-development-environment>
+
+Happy coding!

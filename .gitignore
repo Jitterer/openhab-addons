@@ -10,14 +10,18 @@
 *.log
 gitbak/
 bundles/*
+/target/
+**/target/*
 !bundles/org.openhab.binding.tedee
+!bundles/org.openhab.binding.tedee/target/*.jar
 tools/
 
 .metadata/
 bin/
 itests/
 !itests/org.openhab.binding.tedee.tests
-target/
+
+
 src-gen/
 xtend-gen/
 .history/
