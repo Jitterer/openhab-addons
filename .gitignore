@@ -9,18 +9,20 @@
 .mvn
 *.log
 gitbak/
+features/
 bundles/*
 /target/
 **/target/*
+
 !bundles/org.openhab.binding.tedee
 !bundles/org.openhab.binding.tedee/target/*.jar
 tools/
+
 
 .metadata/
 bin/
 itests/
 !itests/org.openhab.binding.tedee.tests
-
 
 src-gen/
 xtend-gen/
@@ -30,8 +32,6 @@ xtend-gen/
 **/.settings/org.eclipse.*
 
 bundles/**/src/main/history
-features/**/src/main/history
-features/**/src/main/feature
 
 READMEOH.md
 .vscode
