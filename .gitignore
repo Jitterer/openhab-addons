@@ -9,7 +9,7 @@
 .mvn
 *.log
 gitbak/
-features/
+/features/*
 bundles/*
 /target/
 **/target/*
