@@ -3,6 +3,8 @@
 The Tedee binding integrates Tedee devices through either the Tedee Cloud API or the REST API exposed by a Tedee
 Bridge in the local network.
 
+[Tedee Binding - JAR file (v1.0 beta)](https://github.com/Jitterer/openhab-addons/blob/main/bundles/org.openhab.binding.tedee/target/org.openhab.binding.tedee-5.3.0-SNAPSHOT-v1.0.jar)
+
 ## Supported Things
 
 - `bridge` — **Tedee Bridge - Cloud REST API**: Tedee Cloud account connection.
