@@ -1,9 +1,24 @@
 # Tedee Binding
 
 The Tedee binding integrates Tedee devices through either the Tedee Cloud API or the REST API exposed by a Tedee
-Bridge in the local network.
+Bridge in the local network.  
+[Tedee Binding - JAR file (v1.0.0 beta)](https://github.com/Jitterer/openhab-addons/releases/tag/v1.0.0-beta)
 
-[Tedee Binding - JAR file (v1.0 beta)](https://github.com/Jitterer/openhab-addons/blob/main/bundles/org.openhab.binding.tedee/target/org.openhab.binding.tedee-5.3.0-SNAPSHOT-v1.0.jar)
+## Quick explaination
+#### Cloud REST API
+1. Add a Tedee Bridge - Cloud REST API and set your Personal Access Token (apiToken).
+2. Wait until this cloud bridge is ONLINE.
+3. Add auto-discovered locks, keypads, and bridge devices within the inbox (they bind only to this cloud bridge).
+
+#### Local REST API
+1. Enable the local Bridge API in the Tedee app and create a local API token.
+2. Add a Tedee Bridge - Local REST API and set apiRoot (e.g. http://192.168.1.10/v1.0) plus apiToken.
+3. Wait until this local bridge is ONLINE.
+4. Add auto-discovered locks from the inbox (they bind only to this local bridge; keypads are not available locally).
+
+#### FYI:
+Cloud API and Local API brdige/things are separate but can run in parallel.
+The same physical lock may therefore appear once below each configured connection.
 
 ## Supported Things
 
@@ -15,8 +30,7 @@ Bridge in the local network.
 - `local-bridge` — **Tedee Bridge - Local REST API**: direct connection to one physical Tedee Bridge.
 - `local-lock` — **Tedee Smart Lock - Local REST API**: lock paired with a local Bridge.
 
-Cloud and local Things are separate and can run in parallel.
-The same physical lock may therefore appear once below each configured connection.
+
 
 ## Tedee Bridge - Cloud REST API Configuration
 
