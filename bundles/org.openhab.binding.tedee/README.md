@@ -54,7 +54,11 @@ A discovery scan adds every lock paired with that Bridge as a **Tedee Smart Lock
 | --- | --- | --- | --- |
 | `apiRoot` | text | N/A | Full local URL including API version, for example `http://192.168.1.10/v1.0`. |
 | `apiToken` | text | N/A | Local Bridge API token sent in the HTTP `api_token` header. |
+| `encryptedToken` | boolean | `false` | Enable when Encrypted Token is enabled for the Bridge API in the Tedee app. |
 | `refreshInterval` | integer | `10` | Local lock refresh interval in seconds. |
+
+With `encryptedToken` enabled, every request sends `SHA-256(token + timestamp) + timestamp` instead of the plain
+token. The timestamp uses epoch milliseconds, so the openHAB host clock must be synchronized with the Bridge.
 
 The binding polls `GET /bridge` and `GET /lock`.
 It does not configure the optional `/callback` webhooks.

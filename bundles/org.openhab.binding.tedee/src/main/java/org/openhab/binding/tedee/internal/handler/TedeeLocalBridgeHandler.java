@@ -69,7 +69,7 @@ public class TedeeLocalBridgeHandler extends BaseBridgeHandler {
             return;
         }
 
-        client = new TedeeLocalApiClient(apiRoot, apiToken);
+        client = new TedeeLocalApiClient(apiRoot, apiToken, config.encryptedToken);
         scheduler.execute(() -> {
             try {
                 refreshBridgeDetails();

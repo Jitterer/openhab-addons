@@ -24,6 +24,7 @@ public class TedeeLocalBridgeConfig {
 
     public @Nullable String apiRoot;
     public @Nullable String apiToken;
+    public boolean encryptedToken;
     public int refreshInterval = 10;
 
     public @Nullable String getApiRoot() {

@@ -19,6 +19,9 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,10 +50,12 @@ public class TedeeLocalApiClient {
     private final Gson gson = new Gson();
     private final String apiRoot;
     private final String apiToken;
+    private final boolean encryptedToken;
 
-    public TedeeLocalApiClient(String apiRoot, String apiToken) {
+    public TedeeLocalApiClient(String apiRoot, String apiToken, boolean encryptedToken) {
         this.apiRoot = normalizeApiRoot(apiRoot);
         this.apiToken = apiToken;
+        this.encryptedToken = encryptedToken;
     }
 
     public TedeeLocalBridge getBridge() throws IOException {
@@ -94,12 +99,23 @@ public class TedeeLocalApiClient {
 
     Map<String, String> requestHeaders(@Nullable Integer mode) {
         Map<String, String> headers = new LinkedHashMap<>();
-        headers.put("api_token", apiToken);
+        headers.put("api_token", encryptedToken ? encryptedApiKey(apiToken, System.currentTimeMillis()) : apiToken);
         headers.put("Accept", "application/json");
         if (mode != null) {
             headers.put("mode", String.valueOf(mode));
         }
         return headers;
+    }
+
+    static String encryptedApiKey(String token, long timestampMillis) {
+        String timestamp = String.valueOf(timestampMillis);
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256")
+                    .digest((token + timestamp).getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash) + timestamp;
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
     }
 
     String errorMessage(int status, String response) {

@@ -13,6 +13,7 @@
 package org.openhab.binding.tedee.internal.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,11 +37,41 @@ public class TedeeLocalApiClientTest {
 
     @Test
     public void buildsLocalUrlAndHeaders() {
-        TedeeLocalApiClient client = new TedeeLocalApiClient("http://bridge/v1.0/", "secret");
+        TedeeLocalApiClient client = new TedeeLocalApiClient("http://bridge/v1.0/", "secret", false);
 
         assertEquals("http://bridge/v1.0/lock", client.buildUrl("lock"));
         assertEquals("secret", client.requestHeaders(null).get("api_token"));
         assertEquals("4", client.requestHeaders(4).get("mode"));
+    }
+
+    @Test
+    public void buildsEncryptedApiKey() {
+        assertEquals("e59d9763edc6e59f2faccf9a769e5cf170d68439c3fd67afae5e3e72d0463a711691058833000",
+                TedeeLocalApiClient.encryptedApiKey("BE9xnPnGfVUS", 1691058833000L));
+    }
+
+    @Test
+    public void sendsEncryptedApiToken() throws IOException {
+        AtomicReference<String> apiToken = new AtomicReference<>();
+        HttpServer server = server(exchange -> {
+            apiToken.set(exchange.getRequestHeaders().getFirst("api_token"));
+            byte[] bytes = "[]".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+        try {
+            new TedeeLocalApiClient("http://127.0.0.1:" + server.getAddress().getPort() + "/v1.0", "secret", true)
+                    .getLocks();
+
+            String sentToken = apiToken.get();
+            assertNotNull(sentToken);
+            assertNotEquals("secret", sentToken);
+            long timestamp = Long.parseLong(sentToken.substring(64));
+            assertEquals(TedeeLocalApiClient.encryptedApiKey("secret", timestamp), sentToken);
+        } finally {
+            server.stop(0);
+        }
     }
 
     @Test
@@ -125,6 +156,6 @@ public class TedeeLocalApiClientTest {
     }
 
     private TedeeLocalApiClient client(HttpServer server) {
-        return new TedeeLocalApiClient("http://127.0.0.1:" + server.getAddress().getPort() + "/v1.0", "secret");
+        return new TedeeLocalApiClient("http://127.0.0.1:" + server.getAddress().getPort() + "/v1.0", "secret", false);
     }
 }

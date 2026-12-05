@@ -43,6 +43,11 @@
 				<description>API token configured on the Tedee Bridge.</description>
 				<context>password</context>
 			</parameter>
+			<parameter name="encryptedToken" type="boolean">
+				<label>Encrypted Token</label>
+				<description>Enable when Encrypted Token is enabled for the Bridge API in the Tedee app.</description>
+				<default>false</default>
+			</parameter>
 			<parameter name="refreshInterval" type="integer" min="5" max="3600">
 				<label>Polling Interval</label>
 				<description>Time between local lock status checks in seconds.</description>
