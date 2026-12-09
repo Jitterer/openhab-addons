@@ -60,12 +60,12 @@ public class TedeeLocalBridgeHandler extends BaseBridgeHandler {
         TedeeLocalBridgeConfig config = getConfigAs(TedeeLocalBridgeConfig.class);
         String apiRoot = config.apiRoot;
         if (apiRoot == null || apiRoot.isBlank()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "Local API root URL is missing.");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "Local API root URL is missing.");
             return;
         }
         String apiToken = config.apiToken;
         if (apiToken == null || apiToken.isBlank()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "Local API token is missing.");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "Local API token is missing.");
             return;
         }
 
@@ -78,8 +78,7 @@ public class TedeeLocalBridgeHandler extends BaseBridgeHandler {
                 int interval = Math.max(5, config.refreshInterval);
                 pollJob = scheduler.scheduleWithFixedDelay(this::pollDevices, interval, interval, TimeUnit.SECONDS);
             } catch (IOException e) {
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR,
-                        String.valueOf(e.getMessage()));
+                updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, String.valueOf(e.getMessage()));
             }
         });
     }
@@ -146,7 +145,7 @@ public class TedeeLocalBridgeHandler extends BaseBridgeHandler {
             refreshAndGetLocks();
             updateStatus(ThingStatus.ONLINE);
         } catch (IOException e) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, String.valueOf(e.getMessage()));
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, String.valueOf(e.getMessage()));
         }
     }
 

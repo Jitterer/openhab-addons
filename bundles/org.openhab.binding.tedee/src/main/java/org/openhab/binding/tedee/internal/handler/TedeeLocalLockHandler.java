@@ -61,12 +61,12 @@ public class TedeeLocalLockHandler extends BaseThingHandler {
         lockId = configuredLockId;
         unlockMode = config.getMode();
         if (configuredLockId == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "Lock ID is missing.");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "Lock ID is missing.");
             return;
         }
         TedeeLocalBridgeHandler bridgeHandler = getBridgeHandler();
         if (bridgeHandler == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
             return;
         }
         bridgeHandler.registerLockHandler(configuredLockId, this);
@@ -88,7 +88,7 @@ public class TedeeLocalLockHandler extends BaseThingHandler {
     public void handleCommand(ChannelUID channelUID, Command command) {
         TedeeLocalBridgeHandler bridgeHandler = getBridgeHandler();
         if (bridgeHandler == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
             return;
         }
         if (command instanceof RefreshType) {
@@ -128,8 +128,11 @@ public class TedeeLocalLockHandler extends BaseThingHandler {
         boolean connected = Integer.valueOf(1).equals(lock.isConnected);
         updateState(TedeeBindingConstants.CHANNEL_IS_CONNECTED,
                 connected ? OpenClosedType.OPEN : OpenClosedType.CLOSED);
-        updateStatus(connected ? ThingStatus.ONLINE : ThingStatus.OFFLINE,
-                connected ? ThingStatusDetail.NONE : ThingStatusDetail.COMMUNICATION_ERROR);
+        if (connected) {
+            updateStatus(ThingStatus.ONLINE);
+        } else {
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR);
+        }
 
         updateNumber(TedeeBindingConstants.CHANNEL_RSSI, lock.rssi);
         updateBoolean(TedeeBindingConstants.CHANNEL_JAMMED, lock.jammed);

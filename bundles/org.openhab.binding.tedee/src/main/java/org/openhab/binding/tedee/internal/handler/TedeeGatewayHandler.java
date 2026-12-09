@@ -41,12 +41,12 @@ public class TedeeGatewayHandler extends BaseThingHandler {
     public void initialize() {
         gatewayId = getConfigAs(TedeeGatewayConfig.class).getGatewayId();
         if (gatewayId == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "Gateway ID is missing.");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "Gateway ID is missing.");
             return;
         }
         TedeeBridgeHandler bridgeHandler = getBridgeHandler();
         if (bridgeHandler == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
             return;
         }
         bridgeHandler.registerGatewayHandler(gatewayId, this);
@@ -76,8 +76,11 @@ public class TedeeGatewayHandler extends BaseThingHandler {
         boolean connected = Boolean.TRUE.equals(gateway.isConnected);
         updateState(TedeeBindingConstants.CHANNEL_IS_CONNECTED,
                 connected ? OpenClosedType.OPEN : OpenClosedType.CLOSED);
-        updateStatus(connected ? ThingStatus.ONLINE : ThingStatus.OFFLINE,
-                connected ? ThingStatusDetail.NONE : ThingStatusDetail.COMMUNICATION_ERROR);
+        if (connected) {
+            updateStatus(ThingStatus.ONLINE);
+        } else {
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR);
+        }
     }
 
     private TedeeBridgeHandler getBridgeHandler() {

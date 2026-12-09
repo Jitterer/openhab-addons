@@ -63,7 +63,7 @@ public class TedeeBridgeHandler extends BaseBridgeHandler {
         TedeeBridgeConfig config = getConfigAs(TedeeBridgeConfig.class);
 
         if (config.apiToken == null || config.apiToken.isEmpty()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "API Token fehlt.");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "API Token fehlt.");
             return;
         }
 
@@ -80,8 +80,7 @@ public class TedeeBridgeHandler extends BaseBridgeHandler {
                 pollJob = scheduler.scheduleWithFixedDelay(this::pollDeviceStates, 5, interval, TimeUnit.SECONDS);
             } catch (Exception e) {
                 logger.error("Verbindung zu Tedee Cloud API fehlgeschlagen: {}", e.getMessage());
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR,
-                        "Verbindung fehlgeschlagen: " + e.getMessage());
+                updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, "Verbindung fehlgeschlagen: " + e.getMessage());
             }
         });
     }
@@ -191,8 +190,7 @@ public class TedeeBridgeHandler extends BaseBridgeHandler {
             updateStatus(ThingStatus.ONLINE);
         } catch (Exception e) {
             logger.warn("Error while refreshing Tedee devices: {}", e.getMessage());
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR,
-                    "API request failed: " + e.getMessage());
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, "API request failed: " + e.getMessage());
         }
     }
 }

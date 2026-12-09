@@ -45,12 +45,12 @@ public class TedeeKeypadHandler extends BaseThingHandler {
     public void initialize() {
         keypadId = getConfigAs(TedeeKeypadConfig.class).getKeypadId();
         if (keypadId == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "Keypad ID is missing.");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "Keypad ID is missing.");
             return;
         }
         TedeeBridgeHandler bridgeHandler = getBridgeHandler();
         if (bridgeHandler == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
             return;
         }
         bridgeHandler.registerKeypadHandler(keypadId, this);
@@ -80,8 +80,11 @@ public class TedeeKeypadHandler extends BaseThingHandler {
         boolean connected = Boolean.TRUE.equals(keypad.isConnected);
         updateState(TedeeBindingConstants.CHANNEL_IS_CONNECTED,
                 connected ? OpenClosedType.OPEN : OpenClosedType.CLOSED);
-        updateStatus(connected ? ThingStatus.ONLINE : ThingStatus.OFFLINE,
-                connected ? ThingStatusDetail.NONE : ThingStatusDetail.COMMUNICATION_ERROR);
+        if (connected) {
+            updateStatus(ThingStatus.ONLINE);
+        } else {
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR);
+        }
 
         TedeeDeviceState deviceState = keypad.deviceState;
         if (deviceState != null) {

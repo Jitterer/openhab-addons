@@ -53,7 +53,7 @@ public class TedeeLockHandler extends BaseThingHandler {
         unlockMode = config.getMode();
 
         if (lockId == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "Lock-ID fehlt.");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "Lock-ID fehlt.");
             return;
         }
 
@@ -62,7 +62,7 @@ public class TedeeLockHandler extends BaseThingHandler {
             bridgeHandler.registerLockHandler(lockId, this);
             updateStatus(ThingStatus.ONLINE);
         } else {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE, "Parent Bridge ist nicht bereit.");
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE, "Parent Bridge ist nicht bereit.");
         }
     }
 
@@ -82,7 +82,7 @@ public class TedeeLockHandler extends BaseThingHandler {
 
         TedeeBridgeHandler bridgeHandler = getBridgeHandler();
         if (bridgeHandler == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
             return;
         }
 
@@ -129,8 +129,11 @@ public class TedeeLockHandler extends BaseThingHandler {
             boolean isConnected = Boolean.TRUE.equals(lock.isConnected);
             updateState(TedeeBindingConstants.CHANNEL_IS_CONNECTED,
                     isConnected ? OpenClosedType.OPEN : OpenClosedType.CLOSED);
-            updateStatus(isConnected ? ThingStatus.ONLINE : ThingStatus.OFFLINE,
-                    isConnected ? ThingStatusDetail.NONE : ThingStatusDetail.COMMUNICATION_ERROR);
+            if (isConnected) {
+                updateStatus(ThingStatus.ONLINE);
+            } else {
+                updateStatus(ThingStatusDetail.COMMUNICATION_ERROR);
+            }
 
             TedeeDeviceState deviceState = lock.deviceState;
             if (deviceState == null) {
